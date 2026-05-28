@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周国呈 — AI Trainer Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ease-expo:cubic-bezier(0.16,1,0.3,1);
+  --ease-out:cubic-bezier(0.25,0.46,0.45,0.94);
+  --ease-bounce:cubic-bezier(0.68,-0.55,0.265,1.55);
+  --accent:#00d4ff;
+  --accent-dim:rgba(0,212,255,0.12);
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;background:#000;color:#fff}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:99998;opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat:repeat;background-size:180px 180px;
+}
+
+/* ========== CUSTOM CURSOR ========== */
+body{cursor:none}
+.custom-cursor{
+  position:fixed;pointer-events:none;z-index:99999;
+  width:12px;height:12px;border-radius:50%;
+  background:#fff;
+  transform:translate(-50%,-50%);
+  transition:all .2s var(--ease-expo);
+  box-shadow:0 0 6px rgba(255,255,255,.3);
+}
+.custom-cursor.eye-mode{
+  width:48px;height:48px;background:none;border-radius:0;
+  box-shadow:none;
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.15));
+}
+.custom-cursor svg{width:100%;height:100%;display:none}
+.custom-cursor.eye-mode svg{display:block}
+.custom-cursor.hover{transform:translate(-50%,-50%) scale(1.8)}
+.custom-cursor:not(.eye-mode).hover{transform:translate(-50%,-50%) scale(1.5)}
+
+/* Dark cursor for light backgrounds (Contact page) */
+.custom-cursor.dark-cursor{background:#000;box-shadow:0 0 6px rgba(0,0,0,.3)}
+.custom-cursor.dark-cursor svg ellipse{stroke:#000}
+.custom-cursor.dark-cursor svg circle:first-of-type{fill:#000}
+.custom-cursor.dark-cursor svg circle:last-of-type{fill:#fff}
+
+/* ========== VIEW SYSTEM ========== */
+.view{
+  position:fixed;inset:0;width:100%;height:100%;
+  overflow:hidden;
+  opacity:0;visibility:hidden;
+  transition:opacity 1s var(--ease-expo),visibility 1s,transform 1s var(--ease-expo),filter 1s var(--ease-expo);
+  z-index:1;
+  transform:scale(1.08);
+  filter:blur(12px) brightness(0.7);
+}
+.view.active{opacity:1;visibility:visible;z-index:10;transform:scale(1);filter:blur(0) brightness(1)}
+
+/* ========== NAV (shared) ========== */
+.view-nav{
+  position:fixed;top:24px;left:24px;right:24px;
+  display:flex;justify-content:space-between;align-items:center;
+  z-index:20;pointer-events:none;
+}
+.view-nav a{
+  font-size:10px;font-weight:300;color:#fff;text-decoration:none;
+  text-transform:uppercase;letter-spacing:.15em;pointer-events:auto;
+  transition:font-weight .3s,color .3s,opacity .3s;cursor:pointer;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.view-nav a:hover{font-weight:500;color:#ddd}
+.view-nav__back{opacity:.5}
+.view-nav__back:hover{opacity:1}
+.view-nav__links{display:flex;gap:24px;position:relative}
+.nav-indicator{
+  position:absolute;bottom:-6px;height:1px;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);transition:all .4s var(--ease-expo);opacity:0;
+}
+.scroll-progress{
+  position:fixed;top:0;left:0;height:1px;background:var(--accent);
+  box-shadow:0 0 10px var(--accent);z-index:99999;width:0%;transition:width .1s linear;
+}
+
+/* ========== VIEW 1: ENTRY ========== */
+.entry{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0a0a12 0%,#000 65%)}
+.entry-rings{position:relative;width:900px;height:900px;display:flex;align-items:center;justify-content:center;animation:ringsBreathe 5s ease-in-out infinite}
+@keyframes ringsBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media(max-width:768px){.entry-rings{width:340px;height:340px}}
+
+.ring{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .3s var(--ease-out)}
+.ring-svg{width:100%;height:100%;overflow:visible}
+.ring-text{fill:#fff;font-family:'Chakra Petch','Noto Sans SC',sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.35em;filter:drop-shadow(0 0 1px rgba(255,255,255,.4)) drop-shadow(0 0 8px rgba(0,212,255,.08))}
+
+.ring-outer{animation:ringRotate 30s linear infinite}
+.ring-middle{animation:ringRotate 22s linear infinite reverse}
+.ring-inner{animation:ringRotate 16s linear infinite}
+.ring-fourth{animation:ringRotate 12s linear infinite reverse}
+
+@keyframes ringRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.entry-btn{
+  position:relative;z-index:10;width:100px;height:100px;border-radius:50%;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;outline:none;
+  animation:pulse 2s ease-in-out infinite;
+}
+.entry-btn::before,.entry-btn::after{
+  content:'';position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.15);pointer-events:none;
+}
+.entry-btn::before{width:140px;height:140px;animation:ripple 3s ease-out infinite;}
+.entry-btn::after{width:180px;height:180px;border-color:rgba(255,255,255,.08);animation:ripple 3s ease-out 1.5s infinite;}
+@keyframes ripple{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.entry-btn span{
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#000;pointer-events:none;
+}
+.entry-btn:hover{transform:scale(1.1);box-shadow:0 0 60px rgba(0,212,255,.25),0 0 120px rgba(0,212,255,.1)}
+@keyframes pulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 rgba(255,255,255,0)}
+  50%{opacity:.88;box-shadow:0 0 40px rgba(0,212,255,.2)}
+}
+
+/* Extra text line below ENTER button */
+.entry-subtext{
+  position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);
+  font-size:10px;font-weight:300;color:#666;text-transform:uppercase;
+  letter-spacing:.25em;white-space:nowrap;
+}
+
+.entry-enter .ring{transform:scale(0);opacity:0}
+.entry-enter.active .ring-outer{
+  animation:ringIn .8s var(--ease-expo) .1s forwards,ringRotate 30s linear .9s infinite;
+}
+.entry-enter.active .ring-middle{
+  animation:ringIn .8s var(--ease-expo) .2s forwards,ringRotate 22s linear 1s infinite reverse;
+}
+.entry-enter.active .ring-inner{
+  animation:ringIn .8s var(--ease-expo) .3s forwards,ringRotate 16s linear 1.1s infinite;
+}
+.entry-enter.active .ring-fourth{
+  animation:ringIn .8s var(--ease-expo) .4s forwards,ringRotate 12s linear 1.2s infinite reverse;
+}
+@keyframes ringIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+.entry-exit .ring,.entry-exit .entry-btn,.entry-exit .entry-subtext{
+  animation:entryOut 1s var(--ease-expo) forwards;
+}
+@keyframes entryOut{to{transform:rotate(720deg) scale(2);opacity:0}}
+
+/* ========== VIEW 2: PROFILE ========== */
+.profile{background:radial-gradient(ellipse at 50% 40%,#0a0a14 0%,#000 60%);position:relative;overflow:hidden}
+#particleCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+.profile-content{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:5;pointer-events:none;padding:80px 24px;
+}
+.profile-inner{text-align:center;pointer-events:auto}
+.profile-avatar{
+  width:200px;height:200px;border-radius:50%;
+  margin:0 auto 32px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.15);
+  position:relative;
+}
+.profile-avatar::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(0,212,255,.3);opacity:0;
+  transition:opacity .6s var(--ease-expo);
+}
+.profile-avatar:hover::after{opacity:1}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(100%) contrast(1.1);transition:filter .8s var(--ease-expo)}
+.profile-avatar:hover img{filter:grayscale(0%) contrast(1.05)}
+.profile-name{
+  font-size:clamp(48px,8vw,100px);font-weight:700;text-transform:uppercase;
+  color:#fff;line-height:1;margin-bottom:12px;letter-spacing:.02em;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+  text-shadow:0 0 40px rgba(0,212,255,.1),0 0 80px rgba(0,212,255,.05);
+}
+.profile-label{
+  font-size:12px;font-weight:400;color:#999;text-transform:uppercase;
+  letter-spacing:.25em;margin-bottom:60px;
+}
+.profile-stats{display:flex;justify-content:center;gap:clamp(24px,5vw,80px);flex-wrap:wrap}
+.profile-stat{text-align:center}
+.profile-stat-num{
+  font-size:clamp(28px,4vw,48px);font-weight:700;color:#fff;line-height:1;margin-bottom:4px;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.profile-stat-label{font-size:10px;font-weight:300;color:#999;text-transform:uppercase;letter-spacing:.2em}
+
+.profile-enter .profile-inner{opacity:0;transform:translateY(40px)}
+.profile-enter.active .profile-inner{animation:profileIn .8s var(--ease-expo) forwards}
+@keyframes profileIn{to{opacity:1;transform:translateY(0)}}
+
+/* ========== VIEW 3: EXPERIENCE ========== */
+.experience{background:radial-gradient(ellipse at 30% 50%,#0a0a12 0%,#000 55%);overflow-y:auto;z-index:5}
+.exp-inner{max-width:1000px;margin:0 auto;padding:120px 40px 80px}
+.exp-label{
+  font-size:10px;font-weight:300;color:#666;text-transform:uppercase;
+  letter-spacing:.25em;margin-bottom:16px;display:block;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.exp-title{
+  font-size:clamp(32px,5vw,56px);font-weight:900;text-transform:uppercase;
+  margin-bottom:60px;line-height:1;
+}
+
+/* Timeline */
+.exp-timeline{position:relative;padding:20px 0 60px}
+.exp-timeline-line{
+  position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent 0%,rgba(0,212,255,.2) 15%,rgba(0,212,255,.2) 85%,transparent 100%);
+  transform:translateX(-50%);
+}
+.exp-timeline-line::after{
+  content:'';position:absolute;left:-1px;top:0;width:3px;height:25%;
+  background:rgba(0,212,255,.5);filter:blur(2px);
+  animation:timelineGlow 4s ease-in-out infinite alternate;
+}
+@keyframes timelineGlow{0%{top:0;opacity:.3}100%{top:75%;opacity:.7}}
+
+/* Timeline cards */
+.exp-card{
+  position:relative;width:calc(50% - 50px);padding:32px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);
+  margin-bottom:48px;opacity:0;transform:translateY(30px);
+  transition:all .6s var(--ease-expo);
+}
+.exp-card.visible{opacity:1;transform:translateY(0)}
+.exp-card:nth-child(even){margin-left:auto}
+.exp-card:nth-child(odd){margin-right:auto}
+.exp-card:hover{
+  border-color:rgba(0,212,255,.25);background:rgba(0,212,255,.03);
+  transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(0,212,255,.05);
+}
+
+.exp-card__dot{
+  position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;
+  top:40px;box-shadow:0 0 15px rgba(0,212,255,.6),0 0 30px rgba(0,212,255,.3);
+}
+.exp-card:nth-child(even) .exp-card__dot{left:-55px}
+.exp-card:nth-child(odd) .exp-card__dot{right:-55px}
+
+.exp-card__date{
+  font-size:11px;font-weight:500;color:#666;letter-spacing:.1em;margin-bottom:12px;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.exp-card__company{
+  font-size:20px;font-weight:700;margin-bottom:6px;color:#fff;
+}
+.exp-card__role{
+  font-size:13px;color:#999;margin-bottom:20px;
+}
+.exp-card__desc{
+  font-size:13px;color:#bbb;line-height:2;list-style:none;
+}
+.exp-card__desc li{margin-bottom:6px;padding-left:18px;position:relative}
+.exp-card__desc li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:10px}
+
+/* Achievements grid */
+.exp-achievements{margin-top:40px;padding-top:40px;border-top:1px solid rgba(255,255,255,.06)}
+.exp-achievements h3{
+  font-size:14px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.15em;margin-bottom:28px;color:#666;
+}
+.achievement-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:20px;
+}
+.achievement-card{
+  padding:32px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015);
+  text-align:center;opacity:0;transform:translateY(20px);
+  transition:all .6s var(--ease-expo);
+}
+.achievement-card.visible{opacity:1;transform:translateY(0)}
+.achievement-card:hover{
+  border-color:rgba(0,212,255,.15);background:rgba(0,212,255,.025);
+  transform:translateY(-3px);
+}
+.achievement-card__num{
+  font-size:clamp(36px,5vw,52px);font-weight:700;color:#fff;line-height:1;
+  margin-bottom:8px;font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+  text-shadow:0 0 25px rgba(0,212,255,.2);
+}
+.achievement-card__label{
+  font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.15em;margin-bottom:12px;
+}
+.achievement-card__desc{
+  font-size:12px;color:#666;line-height:1.8;
+}
+
+@media(max-width:768px){
+  .exp-inner{padding:100px 20px 60px}
+  .exp-timeline-line{left:20px}
+  .exp-card{width:calc(100% - 60px);margin-left:60px!important;margin-right:0!important}
+  .exp-card__dot{left:-46px!important;right:auto!important}
+  .achievement-grid{grid-template-columns:1fr}
+}
+
+/* ========== VIEW 4: PROJECTS ========== */
+.projects{background:radial-gradient(ellipse at 70% 30%,#0a0a12 0%,#000 55%);overflow-y:auto;z-index:5}
+.projects-inner{max-width:1200px;margin:0 auto;padding:120px 40px 80px}
+.projects-label{
+  font-size:10px;font-weight:300;color:#666;text-transform:uppercase;
+  letter-spacing:.25em;margin-bottom:16px;display:block;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.projects-title{
+  font-size:clamp(32px,5vw,56px);font-weight:900;text-transform:uppercase;
+  margin-bottom:60px;line-height:1;
+}
+
+/* 3D PERSPECTIVE CONTAINER */
+.projects-list{
+  perspective:1200px;
+  perspective-origin:50% 50%;
+}
+
+.project-row{
+  position:relative;
+  display:grid;grid-template-columns:160px 1fr;align-items:center;gap:48px;
+  padding:48px 0;border-bottom:1px solid rgba(255,255,255,.06);
+  transition:background .3s,transform .5s var(--ease-expo),opacity .5s;
+  cursor:pointer;
+  opacity:0;transform:translateY(30px) translateZ(-80px) rotateX(8deg);
+  transform-style:preserve-3d;
+}
+.project-row.visible{
+  animation:projRowIn .8s var(--ease-expo) forwards;
+}
+@keyframes projRowIn{
+  to{opacity:1;transform:translateY(0) translateZ(0) rotateX(0deg)}
+}
+.project-row:hover{
+  background:rgba(0,212,255,.015);
+  transform:translateX(12px) translateZ(30px) scale(1.01);
+}
+.project-row__num{
+  position:absolute;top:20px;right:0;font-size:100px;font-weight:900;
+  color:rgba(255,255,255,.03);font-family:'Chakra Petch',sans-serif;
+  line-height:1;pointer-events:none;z-index:0;letter-spacing:-.02em;
+}
+.project-thumb{
+  width:160px;height:160px;background:#0a0a0a;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;
+  transition:transform .5s var(--ease-expo),border-color .3s,box-shadow .3s;
+  position:relative;
+}
+.project-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 50%,rgba(0,212,255,.08) 100%);
+  opacity:0;transition:opacity .4s;
+}
+.project-row:hover .project-thumb{
+  transform:scale(1.05);
+  border-color:rgba(0,212,255,.25);
+  box-shadow:0 0 30px rgba(0,212,255,.08);
+}
+.project-row:hover .project-thumb::after{opacity:1}
+.project-thumb img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .5s var(--ease-expo);
+}
+.project-row:hover .project-thumb img{
+  transform:scale(1.12);
+}
+.project-content{position:relative;z-index:1}
+.project-name{
+  font-size:clamp(24px,3.5vw,44px);font-weight:800;text-transform:uppercase;
+  color:#555;transition:color .3s,text-shadow .3s;line-height:1.1;
+  will-change:transform;margin-bottom:12px;
+}
+.project-row:hover .project-name{
+  color:#fff;
+  text-shadow:0 0 40px rgba(0,212,255,.12);
+}
+.project-desc{font-size:13px;font-weight:300;color:#999;line-height:1.8;max-width:540px}
+.project-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.project-tag{
+  font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:#888;padding:5px 12px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.03);transition:all .3s;
+}
+.project-row:hover .project-tag{
+  border-color:rgba(0,212,255,.2);color:#ccc;
+}
+
+@media(max-width:768px){
+  .projects-inner{padding:100px 20px 60px}
+  .project-row{grid-template-columns:1fr;gap:20px;padding:36px 0}
+  .project-thumb{width:100%;height:auto;aspect-ratio:1/1;max-width:200px}
+  .project-name{font-size:22px}
+  .project-row__num{font-size:64px}
+}
+
+/* ========== VIEW 5: CONTACT ========== */
+.contact{
+  background:#000;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  position:fixed;overflow-y:auto;
+}
+.contact-inner{
+  pointer-events:auto;z-index:5;position:relative;
+  padding:100px 40px 60px;
+  max-width:1000px;width:100%;
+}
+.contact-layout{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:100px;
+  align-items:center;
+}
+
+.contact-left{
+  text-align:center;
+}
+.contact-avatar{
+  width:200px;height:200px;border-radius:50%;
+  margin:0 auto 28px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.15);
+}
+.contact-avatar img{
+  width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(100%) contrast(1.1);
+}
+.contact-name{
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+  font-size:56px;font-weight:700;letter-spacing:.08em;
+  line-height:1;margin-bottom:10px;text-transform:uppercase;
+}
+.contact-role{
+  font-size:15px;color:#999;letter-spacing:.1em;margin-bottom:10px;
+}
+.contact-meta{
+  font-size:13px;color:#666;letter-spacing:.08em;
+}
+
+.contact-right{
+  text-align:left;
+}
+.contact-label{
+  font-size:11px;font-weight:300;color:#666;text-transform:uppercase;
+  letter-spacing:.25em;margin-bottom:14px;display:block;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.contact-title{
+  font-size:clamp(32px,4vw,52px);font-weight:900;
+  margin-bottom:44px;line-height:1;
+}
+
+.contact-methods{
+  display:flex;flex-direction:column;gap:22px;
+  margin-bottom:44px;
+}
+.contact-method{
+  display:flex;align-items:center;gap:18px;
+}
+.contact-method-icon{
+  width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#fff;flex-shrink:0;
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.contact-method-info{flex:1}
+.contact-method-label{
+  font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.15em;
+  margin-bottom:4px;font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.contact-method-value{
+  font-size:17px;font-weight:500;color:#fff;text-decoration:none;
+  position:relative;display:inline-block;
+}
+.contact-method-value::after{
+  content:'';position:absolute;bottom:-2px;left:0;width:100%;height:1px;
+  background:#fff;transform:scaleX(1);transform-origin:left;
+  transition:transform .4s var(--ease-expo);
+}
+.contact-method-value:hover::after{transform:scaleX(0);transform-origin:right}
+
+.contact-qr-section{
+  margin-bottom:44px;
+}
+.contact-qr-label{
+  font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.15em;
+  margin-bottom:16px;font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.contact-qr-grid{
+  display:flex;gap:20px;
+}
+.contact-qr-item{
+  text-align:center;
+}
+.contact-qr-img{
+  width:140px;height:140px;border:1px solid rgba(255,255,255,.1);
+  padding:8px;background:rgba(255,255,255,.02);
+  margin-bottom:10px;transition:border-color .3s,transform .3s var(--ease-expo),box-shadow .3s;
+}
+.contact-qr-item:hover .contact-qr-img{
+  border-color:rgba(0,212,255,.3);
+  transform:scale(1.04);
+  box-shadow:0 0 25px rgba(0,212,255,.1);
+}
+.contact-qr-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.contact-qr-name{
+  font-size:12px;color:#999;letter-spacing:.08em;
+}
+
+.contact-socials{display:flex;gap:28px}
+.contact-social{
+  font-size:11px;font-weight:500;color:#666;text-decoration:none;
+  text-transform:uppercase;letter-spacing:.15em;transition:color .3s;
+  position:relative;font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+}
+.contact-social::after{
+  content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;
+  background:#fff;transition:width .3s var(--ease-expo);
+}
+.contact-social:hover{color:#fff}
+.contact-social:hover::after{width:100%}
+
+@media(max-width:768px){
+  .contact-layout{grid-template-columns:1fr;gap:56px;text-align:center}
+  .contact-right{text-align:center}
+  .contact-methods{align-items:center}
+  .contact-method{justify-content:center}
+  .contact-qr-grid{justify-content:center}
+  .contact-socials{justify-content:center}
+}
+
+.contact-enter .contact-layout{opacity:0;transform:translateY(30px)}
+.contact-enter.active .contact-layout{animation:contactIn .8s var(--ease-expo) forwards}
+@keyframes contactIn{to{opacity:1;transform:translateY(0)}}
+
+/* ========== 3D EMERGENCE OVERLAY ========== */
+.emergence-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  perspective:800px;perspective-origin:50% 50%;
+}
+.emergence-card{
+  position:absolute;
+  width:200px;height:130px;
+  background:#111;
+  border:1px solid #222;
+  transform-style:preserve-3d;
+  opacity:0;
+  transition:opacity 1.5s,transform 1.5s var(--ease-expo);
+  overflow:hidden;
+}
+.emergence-card.visible{
+  opacity:.12;
+}
+.emergence-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.05) 100%);
+}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:768px){
+  .profile-stats{gap:24px}
+  .view-nav{top:16px;left:16px;right:16px}
+  .view-nav__links{gap:16px}
+  body{cursor:auto}
+  .custom-cursor{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="custom-cursor" id="customCursor">
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="24" rx="22" ry="14" stroke="#fff" stroke-width="2" fill="none"/>
+    <circle cx="24" cy="24" r="7" fill="#fff"/>
+    <circle cx="24" cy="24" r="3" fill="#000"/>
+  </svg>
+</div>
+
+<!-- 3D EMERGENCE BACKGROUND -->
+<div class="emergence-overlay" id="emergenceOverlay"></div>
+
+<!-- VIEW 1: ENTRY -->
+<div class="view entry entry-enter active" id="viewEntry">
+  <div class="entry-rings">
+    <div class="ring ring-outer">
+      <svg class="ring-svg" viewBox="0 0 900 900">
+        <defs><path id="pathOuter" d="M 450,450 m -400,0 a 400,400 0 1,1 800,0 a 400,400 0 1,1 -800,0"/></defs>
+        <text class="ring-text" style="font-size:32px;letter-spacing:.4em"><textPath href="#pathOuter" startOffset="0%">BELIEVE IN THINKING DIFFERENT</textPath></text>
+      </svg>
+    </div>
+    <div class="ring ring-middle">
+      <svg class="ring-svg" viewBox="0 0 900 900">
+        <defs><path id="pathMiddle" d="M 450,450 m -280,0 a 280,280 0 1,1 560,0 a 280,280 0 1,1 -560,0"/></defs>
+        <text class="ring-text" style="font-size:30px;letter-spacing:.35em"><textPath href="#pathMiddle" startOffset="0%">ZHOU GOUCHENG PORTFOLIO</textPath></text>
+      </svg>
+    </div>
+    <div class="ring ring-inner">
+      <svg class="ring-svg" viewBox="0 0 900 900">
+        <defs><path id="pathInner" d="M 450,450 m -160,0 a 160,160 0 1,1 320,0 a 160,160 0 1,1 -320,0"/></defs>
+        <text class="ring-text" style="font-size:28px;letter-spacing:.3em"><textPath href="#pathInner" startOffset="0%">EXPERIMENT EXPERIMENT EXPERIMENT</textPath></text>
+      </svg>
+    </div>
+    <div class="ring ring-fourth">
+      <svg class="ring-svg" viewBox="0 0 900 900">
+        <defs><path id="pathFourth" d="M 450,450 m -70,0 a 70,70 0 1,1 140,0 a 70,70 0 1,1 -140,0"/></defs>
+        <text class="ring-text" style="font-size:22px;letter-spacing:.35em"><textPath href="#pathFourth" startOffset="0%">CREATE INNOVATE DISRUPT CREATE INNOVATE DISRUPT</textPath></text>
+      </svg>
+    </div>
+    <button class="entry-btn" id="enterBtn"><span>ENTER</span></button>
+    <span class="entry-subtext">AI TRAINER · DATA EXPERT · CREATIVE THINKER</span>
+  </div>
+</div>
+
+<!-- VIEW 2: PROFILE -->
+<div class="view profile profile-enter" id="viewProfile">
+  <nav class="view-nav">
+    <a href="#" class="view-nav__back" data-goto="entry">BACK</a>
+    <div class="view-nav__links">
+      <a href="#" data-goto="experience">Experience</a>
+      <a href="#" data-goto="projects">Projects</a>
+      <a href="#" data-goto="contact">Contact</a>
+      <div class="nav-indicator" id="navIndicatorProfile"></div>
+    </div>
+  </nav>
+  <canvas id="particleCanvas"></canvas>
+  <div class="profile-content">
+    <div class="profile-inner">
+      <div class="profile-avatar"><img src="avatar.jpg" alt="KK"></div>
+      <div class="profile-name">KK</div>
+      <div class="profile-label">AI 训练师 · 数据标注专家 · 24岁 · 成都</div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-num" data-count="4" data-suffix="万+">0</div><div class="profile-stat-label">标注任务</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" data-count="96" data-suffix="%">0</div><div class="profile-stat-label">准确率</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" data-count="30" data-suffix="万+">0</div><div class="profile-stat-label">协作数据</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" data-count="3" data-suffix="年">0</div><div class="profile-stat-label">工作经验</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 3: EXPERIENCE -->
+<div class="view experience" id="viewExperience">
+  <nav class="view-nav">
+    <a href="#" class="view-nav__back" data-goto="entry">BACK</a>
+    <div class="view-nav__links">
+      <a href="#" data-goto="profile">Profile</a>
+      <a href="#" data-goto="projects">Projects</a>
+      <a href="#" data-goto="contact">Contact</a>
+      <div class="nav-indicator" id="navIndicatorExperience"></div>
+    </div>
+  </nav>
+  <div class="exp-inner">
+    <span class="exp-label">Experience</span>
+    <h2 class="exp-title">工作经历</h2>
+    <div class="exp-timeline">
+      <div class="exp-timeline-line"></div>
+      <div class="exp-card">
+        <div class="exp-card__dot"></div>
+        <div class="exp-card__date">2025.06 — 至今</div>
+        <div class="exp-card__company">金易宝软件（杭州）有限公司</div>
+        <div class="exp-card__role">数据标注 / AI训练师 · 驻厂阿里</div>
+        <ul class="exp-card__desc">
+          <li>负责算法项目全流程管理和数据质量保障工作</li>
+          <li>建立完善的审核质检体系，对供应商数据严格把关</li>
+          <li>负责 ASR 策略制定与优化，制定详细工作计划和实施方案</li>
+          <li>运用 Python 脚本高效处理模型提示词筛选任务，日均处理数据量达 3 万条</li>
+          <li>个人累计完成 4万+ 条数据标注任务，保持 96% 高准确率</li>
+        </ul>
+      </div>
+      <div class="exp-card">
+        <div class="exp-card__dot"></div>
+        <div class="exp-card__date">2023.09 — 2025.05</div>
+        <div class="exp-card__company">成都惊喜魔盒科技有限公司</div>
+        <div class="exp-card__role">数据标注 / AI训练师</div>
+        <ul class="exp-card__desc">
+          <li>深入参与 TTS 项目数据准备环节，专注语音韵律层面标注</li>
+          <li>精确标记停顿、重音及语调变化，提升合成语音自然度和情感表达</li>
+          <li>负责垂直领域问答助手模型的训练、性能评估及专项能力提升</li>
+          <li>参与项目需求分析，与算法工程师沟通确认标注规范和流程规范</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-achievements">
+      <h3>关键业绩</h3>
+      <div class="achievement-grid">
+        <div class="achievement-card">
+          <div class="achievement-card__num" data-count="40000" data-suffix="+">0</div>
+          <div class="achievement-card__label">标注任务</div>
+          <div class="achievement-card__desc">个人累计完成标注任务，保持 96% 高准确率</div>
+        </div>
+        <div class="achievement-card">
+          <div class="achievement-card__num" data-count="300000" data-suffix="+">0</div>
+          <div class="achievement-card__label">协作数据</div>
+          <div class="achievement-card__desc">团队协作数据训练，使大模型能力提升 20%</div>
+        </div>
+        <div class="achievement-card">
+          <div class="achievement-card__num" data-count="15" data-suffix="%">0</div>
+          <div class="achievement-card__label">团队提效</div>
+          <div class="achievement-card__desc">搭建本地知识库，保障项目高质量交付</div>
+        </div>
+        <div class="achievement-card">
+          <div class="achievement-card__num" data-count="10" data-suffix="%">0</div>
+          <div class="achievement-card__label">一致性提升</div>
+          <div class="achievement-card__desc">整理 Badcase 并复盘，促进标注一致性</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 4: PROJECTS -->
+<div class="view projects" id="viewProjects">
+  <nav class="view-nav">
+    <a href="#" class="view-nav__back" data-goto="entry">BACK</a>
+    <div class="view-nav__links">
+      <a href="#" data-goto="profile">Profile</a>
+      <a href="#" data-goto="experience">Experience</a>
+      <a href="#" data-goto="contact">Contact</a>
+      <div class="nav-indicator" id="navIndicatorProjects"></div>
+    </div>
+  </nav>
+  <div class="projects-inner">
+    <span class="projects-label">Projects</span>
+    <h2 class="projects-title">代表项目</h2>
+    <div class="projects-list">
+      <div class="project-row" data-cat="data">
+        <div class="project-row__num">01</div>
+        <div class="project-thumb">
+          <img src="images/project-data.png" alt="数据工程">
+        </div>
+        <div class="project-content">
+          <div class="project-name">数据工程体系构建与算法协作</div>
+          <div class="project-desc">统筹算法任务需求与数据资源管理，制定高效的数据标注规范与质量控制体系。运用 Python 脚本自动化处理复杂数据筛选任务，显著提升数据流转效率。负责团队培训与协作管理，建立完善的质控闭环，解决标注过程中的疑难问题，确保高质量数据按时交付，全方位赋能模型训练与算法迭代。</div>
+          <div class="project-tags"><span class="project-tag">数据策略</span><span class="project-tag">流程管理</span><span class="project-tag">自动化提效</span></div>
+        </div>
+      </div>
+      <div class="project-row" data-cat="voice">
+        <div class="project-row__num">02</div>
+        <div class="project-thumb">
+          <img src="images/project-voice.png" alt="智能语音">
+        </div>
+        <div class="project-content">
+          <div class="project-name">智能语音全链路优化 (ASR & TTS)</div>
+          <div class="project-desc">主导自动语音识别（ASR）的策略制定与数据优化工作，针对噪音、口音及复杂声学场景建立高质量语料扩充机制，主动识别并清洗长尾数据，显著提升模型识别的鲁棒性与准确率。深度协同 TTS 语音合成项目，利用精细化的听辨能力辅助 ASR 进行错误发音、多音字及背景噪音的校正；同时通过 TTS 韵律层面的标注（停顿、重音、语调），确保从语音识别到语音生成的全链路数据质量，实现合成语音的高自然度与情感表达。</div>
+          <div class="project-tags"><span class="project-tag">ASR策略优化</span><span class="project-tag">TTS韵律标注</span><span class="project-tag">语音数据清洗</span></div>
+        </div>
+      </div>
+      <div class="project-row" data-cat="qa">
+        <div class="project-row__num">03</div>
+        <div class="project-thumb">
+          <img src="images/project-qa.png" alt="问答模型">
+        </div>
+        <div class="project-content">
+          <div class="project-name">问答模型构建</div>
+          <div class="project-desc">负责垂直领域助手模型的全流程数据构建与性能迭代。建立标准化的数据标注规范与质量验收体系，深入理解业务场景需求，从准确性、逻辑性及专业性等多维度对模型输出进行综合评估。通过持续的数据反馈与 Badcase 分析，协助算法团队优化模型表现，确保模型在复杂业务场景下的回答质量与用户满意度，实现项目的高效交付。</div>
+          <div class="project-tags"><span class="project-tag">问答模型构建</span><span class="project-tag">专项能力提升</span><span class="project-tag">效果评测</span></div>
+        </div>
+      </div>
+      <div class="project-row" data-cat="multimodal">
+        <div class="project-row__num">04</div>
+        <div class="project-thumb">
+          <img src="images/project-multimodal.png" alt="多模态审核">
+        </div>
+        <div class="project-content">
+          <div class="project-name">多模态内容安全与一致性审核</div>
+          <div class="project-desc">参与制定多模态图文一致性判定标准及内容安全过滤规范。针对图文结合的复杂数据场景，建立包含视觉异常、内容合规性及美学质量在内的多维度审核体系。通过量化审核标准与流程优化，有效识别并过滤低质、违规或图文不匹配的数据，为多模态模型的安全上线与稳定运行提供坚实的内容风控保障。</div>
+          <div class="project-tags"><span class="project-tag">多模态审核</span><span class="project-tag">标准制定</span><span class="project-tag">内容风控</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 5: CONTACT -->
+<div class="view contact contact-enter" id="viewContact">
+  <nav class="view-nav">
+    <a href="#" class="view-nav__back" data-goto="entry">BACK</a>
+    <div class="view-nav__links">
+      <a href="#" data-goto="profile">Profile</a>
+      <a href="#" data-goto="experience">Experience</a>
+      <a href="#" data-goto="projects">Projects</a>
+      <div class="nav-indicator" id="navIndicatorContact"></div>
+    </div>
+  </nav>
+  <div class="contact-inner">
+    <div class="contact-layout">
+      <div class="contact-left">
+        <div class="contact-avatar"><img src="avatar.jpg" alt="KK"></div>
+        <div class="contact-name">KK</div>
+        <div class="contact-role">AI 训练师 · 数据标注专家</div>
+        <div class="contact-meta">24岁 · 四川 · 成都</div>
+      </div>
+      <div class="contact-right">
+        <span class="contact-label">Contact</span>
+        <h2 class="contact-title">与我联系</h2>
+        <div class="contact-methods">
+          <div class="contact-method">
+            <div class="contact-method-icon">@</div>
+            <div class="contact-method-info">
+              <div class="contact-method-label">电子邮箱</div>
+              <a href="mailto:19108190591@163.com" class="contact-method-value">19108190591@163.com</a>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon">T</div>
+            <div class="contact-method-info">
+              <div class="contact-method-label">电话 / 微信</div>
+              <span class="contact-method-value">19108190591</span>
+            </div>
+          </div>
+        </div>
+        <div class="contact-qr-section">
+          <div class="contact-qr-label">扫码添加</div>
+          <div class="contact-qr-grid">
+            <div class="contact-qr-item">
+              <div class="contact-qr-img"><img src="images/wechat-qr.jpg" alt="微信二维码"></div>
+              <div class="contact-qr-name">微信</div>
+            </div>
+            <div class="contact-qr-item">
+              <div class="contact-qr-img"><img src="images/douyin-qr.jpg" alt="抖音二维码"></div>
+              <div class="contact-qr-name">抖音</div>
+            </div>
+            <div class="contact-qr-item">
+              <div class="contact-qr-img"><img src="images/xiaohongshu-qr.jpg" alt="小红书二维码"></div>
+              <div class="contact-qr-name">小红书</div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-socials">
+          <a href="https://douri197.github.io/psychic-carnival/" target="_blank" rel="noopener noreferrer" class="contact-social">个人主页</a>
+          <a href="#" class="contact-social">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== CUSTOM CURSOR ========== */
+var cursor = document.getElementById('customCursor');
+var cursorX = -100, cursorY = -100;
+var targetX = -100, targetY = -100;
+
+document.addEventListener('mousemove', function(e) {
+  targetX = e.clientX;
+  targetY = e.clientY;
+});
+
+function updateCursor() {
+  cursorX += (targetX - cursorX) * 0.15;
+  cursorY += (targetY - cursorY) * 0.15;
+  cursor.style.left = cursorX + 'px';
+  cursor.style.top = cursorY + 'px';
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+function setCursorMode(mode) {
+  cursor.classList.remove('eye-mode', 'dark-cursor');
+  if (mode === 'eye') {
+    cursor.classList.add('eye-mode');
+  } else if (mode === 'eye-dark') {
+    cursor.classList.add('eye-mode', 'dark-cursor');
+  }
+  // 'dot' mode is default (no extra classes)
+}
+
+document.addEventListener('mouseover', function(e) {
+  if (e.target.closest('a, button, .project-row, .entry-btn')) {
+    cursor.classList.add('hover');
+  }
+});
+document.addEventListener('mouseout', function(e) {
+  if (e.target.closest('a, button, .project-row, .entry-btn')) {
+    cursor.classList.remove('hover');
+  }
+});
+
+/* ========== 3D EMERGENCE CARDS ========== */
+function initEmergenceCards() {
+  var overlay = document.getElementById('emergenceOverlay');
+  if (!overlay) return;
+  overlay.innerHTML = '';
+
+  var cardData = [
+    {x:'5%',y:'8%',rot:'12deg',z:'-200px',w:180,h:120},
+    {x:'68%',y:'12%',rot:'-18deg',z:'-300px',w:160,h:100},
+    {x:'12%',y:'52%',rot:'22deg',z:'-150px',w:200,h:140},
+    {x:'62%',y:'58%',rot:'-8deg',z:'-250px',w:150,h:110},
+    {x:'38%',y:'78%',rot:'6deg',z:'-180px',w:170,h:130},
+    {x:'82%',y:'38%',rot:'-14deg',z:'-220px',w:140,h:90},
+    {x:'22%',y:'28%',rot:'10deg',z:'-280px',w:190,h:125},
+    {x:'48%',y:'3%',rot:'-4deg',z:'-350px',w:130,h:85},
+    {x:'8%',y:'82%',rot:'16deg',z:'-160px',w:210,h:135},
+    {x:'72%',y:'82%',rot:'-20deg',z:'-270px',w:155,h:105},
+    {x:'42%',y:'42%',rot:'4deg',z:'-120px',w:220,h:145},
+    {x:'88%',y:'68%',rot:'-6deg',z:'-200px',w:145,h:95},
+  ];
+
+  cardData.forEach(function(d, i) {
+    var card = document.createElement('div');
+    card.className = 'emergence-card';
+    card.style.left = d.x;
+    card.style.top = d.y;
+    card.style.width = d.w + 'px';
+    card.style.height = d.h + 'px';
+    card.style.transform = 'rotate(' + d.rot + ') translateZ(' + d.z + ')';
+    card.style.transitionDelay = (i * 0.12) + 's';
+    overlay.appendChild(card);
+
+    // Trigger visibility after a delay
+    setTimeout(function() {
+      card.classList.add('visible');
+    }, 500 + i * 120);
+  });
+}
+
+// Re-init on view change
+var originalGoTo;
+
+/* ========== VIEW SYSTEM ========== */
+var views = {
+  entry: document.getElementById('viewEntry'),
+  profile: document.getElementById('viewProfile'),
+  experience: document.getElementById('viewExperience'),
+  projects: document.getElementById('viewProjects'),
+  contact: document.getElementById('viewContact')
+};
+var currentView = 'entry';
+var particleCtx = null;
+var particles = [];
+var PARTICLE_COUNT = window.innerWidth < 768 ? 20 : 150;
+var particleAnimId = null;
+
+function goTo(name) {
+  if (currentView === name) return;
+  var outgoing = views[currentView];
+  var incoming = views[name];
+
+  if (currentView === 'entry') {
+    outgoing.classList.add('entry-exit');
+    outgoing.classList.remove('entry-enter');
+  }
+
+  if (name === 'entry') {
+    incoming.classList.remove('entry-exit');
+    incoming.classList.add('entry-enter');
+    var rings = incoming.querySelectorAll('.ring');
+    rings.forEach(function(ring) {
+      ring.style.animation = 'none';
+      void ring.offsetHeight;
+      ring.style.animation = '';
+    });
+  }
+
+  outgoing.classList.remove('active');
+  incoming.classList.add('active');
+
+  if (name === 'profile') incoming.classList.add('profile-enter');
+  if (name === 'contact') incoming.classList.add('contact-enter');
+
+  // Nav color cleanup (all pages now use dark theme)
+  document.querySelectorAll('.view-nav').forEach(function(nav) {
+    nav.classList.remove('contact-nav');
+  });
+
+  currentView = name;
+
+  // Update nav indicator
+  updateNavIndicator(name);
+
+  // Scroll progress
+  scrollProgress.style.width = '0%';
+  ['experience','projects','contact'].forEach(function(v) {
+    if (views[v]) views[v].onscroll = null;
+  });
+  if (views[name] && (name === 'experience' || name === 'projects')) {
+    views[name].onscroll = function() { updateScrollProgress(views[name]); };
+  }
+
+  // Switch cursor mode
+  if (name === 'entry' || name === 'profile') {
+    setCursorMode('dot');
+  } else {
+    setCursorMode('eye');
+  }
+
+  if (name === 'profile') {
+    initParticles();
+    initEmergenceCards();
+    setTimeout(function() { initCountUp(views.profile, true); }, 300);
+  }
+  if (name === 'experience') {
+    initExpObserver();
+    setTimeout(function() { initCountUp(views.experience, true); }, 500);
+  }
+  if (name === 'projects') {
+    initProjObserver();
+    initEmergenceCards();
+  }
+}
+
+/* Entry button */
+document.getElementById('enterBtn').addEventListener('click', function() {
+  views.entry.classList.add('entry-exit');
+  views.entry.classList.remove('entry-enter');
+  setTimeout(function() { goTo('profile'); }, 800);
+});
+
+/* Nav links */
+document.querySelectorAll('[data-goto]').forEach(function(a) {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    goTo(a.getAttribute('data-goto'));
+  });
+});
+
+/* ========== COUNT UP / DECODE ANIMATION ========== */
+function initCountUp(container, decode) {
+  container = container || document;
+  var els = container.querySelectorAll('[data-count]');
+  els.forEach(function(el) {
+    var target = parseInt(el.getAttribute('data-count'));
+    var suffix = el.getAttribute('data-suffix') || '';
+    var chars = '0123456789ABCDEF#';
+    var iterations = 10;
+    var count = 0;
+
+    function format(current) {
+      var text = current.toString();
+      if (target >= 10000) {
+        var w = current / 10000;
+        text = (w < 1 ? w.toFixed(1) : w.toFixed(0)) + '万';
+      }
+      return text + suffix;
+    }
+
+    if (decode) {
+      var decodeInterval = setInterval(function() {
+        var randomText = '';
+        var len = target.toString().length;
+        for (var i = 0; i < len; i++) {
+          randomText += chars[Math.floor(Math.random() * chars.length)];
+        }
+        el.textContent = randomText + suffix;
+        count++;
+        if (count >= iterations) {
+          clearInterval(decodeInterval);
+          countUp(el, target, suffix, 700);
+        }
+      }, 60);
+    } else {
+      countUp(el, target, suffix, 1600);
+    }
+  });
+}
+function countUp(el, target, suffix, duration) {
+  var start = Date.now();
+  function update() {
+    var elapsed = Date.now() - start;
+    var progress = Math.min(elapsed / duration, 1);
+    var ease = 1 - Math.pow(1 - progress, 3);
+    var current = Math.floor(target * ease);
+    var text = current.toString();
+    if (target >= 10000) {
+      var w = current / 10000;
+      text = (w < 1 ? w.toFixed(1) : w.toFixed(0)) + '万';
+    }
+    el.textContent = text + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  update();
+}
+
+/* ========== PARTICLE SYSTEM (PROFILE) ========== */
+function initParticles() {
+  var canvas = document.getElementById('particleCanvas');
+  if (!canvas) return;
+  if (particleCtx) return;
+
+  particleCtx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  particles = [];
+  for (var i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 6 + 2,
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 2,
+      speedX: (Math.random() - 0.5) * 0.3,
+      speedY: (Math.random() - 0.5) * 0.3,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  var mx = canvas.width / 2, my = canvas.height / 2;
+  document.addEventListener('mousemove', function(e) {
+    mx = e.clientX;
+    my = e.clientY;
+  });
+
+  function draw() {
+    if (currentView !== 'profile') {
+      particleAnimId = requestAnimationFrame(draw);
+      return;
+    }
+    particleCtx.clearRect(0, 0, canvas.width, canvas.height);
+    var t = Date.now() * 0.001;
+
+    // Draw connections
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var p1 = particles[i], p2 = particles[j];
+        var dxx = p1.x - p2.x, dyy = p1.y - p2.y;
+        var dist = Math.sqrt(dxx * dxx + dyy * dyy);
+        if (dist < 130) {
+          particleCtx.beginPath();
+          particleCtx.moveTo(p1.x, p1.y);
+          particleCtx.lineTo(p2.x, p2.y);
+          var alpha = 0.1 * (1 - dist / 130);
+          particleCtx.strokeStyle = 'rgba(0,212,255,' + alpha + ')';
+          particleCtx.lineWidth = 0.5;
+          particleCtx.stroke();
+        }
+      }
+    }
+
+    particles.forEach(function(p) {
+      p.x += p.speedX + Math.sin(t + p.phase) * 0.2;
+      p.y += p.speedY + Math.cos(t + p.phase) * 0.2;
+      p.rot += p.rotSpeed;
+      if (p.x < -20) p.x = canvas.width + 20;
+      if (p.x > canvas.width + 20) p.x = -20;
+      if (p.y < -20) p.y = canvas.height + 20;
+      if (p.y > canvas.height + 20) p.y = -20;
+
+      var dx = (mx - canvas.width / 2) * 0.02;
+      var dy = (my - canvas.height / 2) * 0.02;
+      var px = p.x - dx;
+      var py = p.y - dy;
+
+      particleCtx.save();
+      particleCtx.translate(px, py);
+      particleCtx.rotate(p.rot * Math.PI / 180);
+      particleCtx.fillStyle = 'rgba(255,255,255,0.9)';
+      particleCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      particleCtx.restore();
+    });
+    particleAnimId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* Profile click explosion */
+document.getElementById('viewProfile').addEventListener('click', function(e) {
+  if (e.target.closest('.view-nav')) return;
+  particles.forEach(function(p) {
+    var angle = Math.random() * Math.PI * 2;
+    var force = Math.random() * 8 + 4;
+    p.speedX = Math.cos(angle) * force;
+    p.speedY = Math.sin(angle) * force;
+  });
+  setTimeout(function() {
+    particles.forEach(function(p) {
+      p.speedX = (Math.random() - 0.5) * 0.3;
+      p.speedY = (Math.random() - 0.5) * 0.3;
+    });
+  }, 600);
+});
+
+/* ========== EXPERIENCE OBSERVER ========== */
+function initExpObserver() {
+  var obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.exp-card, .achievement-card').forEach(function(el) { obs.observe(el); });
+}
+
+/* ========== PROJECTS OBSERVER ========== */
+function initProjObserver() {
+  var obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.project-row').forEach(function(el) { obs.observe(el); });
+}
+
+/* ========== SCROLL PROGRESS & NAV INDICATOR ========== */
+var scrollProgress = document.getElementById('scrollProgress');
+function updateScrollProgress(el) {
+  if (!el) return;
+  var pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+  scrollProgress.style.width = pct + '%';
+}
+
+/* Nav indicator */
+var navIndicators = {
+  profile: document.getElementById('navIndicatorProfile'),
+  experience: document.getElementById('navIndicatorExperience'),
+  projects: document.getElementById('navIndicatorProjects'),
+  contact: document.getElementById('navIndicatorContact')
+};
+function updateNavIndicator(viewName) {
+  var indicator = navIndicators[viewName];
+  if (!indicator) return;
+  // Find the active link and position indicator
+  var links = indicator.parentElement.querySelectorAll('a');
+  links.forEach(function(a) {
+    if (a.getAttribute('data-goto') === viewName) {
+      indicator.style.width = a.offsetWidth + 'px';
+      indicator.style.left = a.offsetLeft + 'px';
+      indicator.style.opacity = '1';
+    }
+  });
+}
+
+/* Entry spotlight */
+document.getElementById('viewEntry').addEventListener('mousemove', function(e) {
+  this.style.setProperty('--mx', e.clientX + 'px');
+  this.style.setProperty('--my', e.clientY + 'px');
+});
+
+/* Experience 3D tilt cards */
+document.querySelectorAll('.exp-card').forEach(function(card) {
+  card.addEventListener('mousemove', function(e) {
+    var rect = card.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width - 0.5;
+    var y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = 'perspective(1000px) rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg) translateZ(10px)';
+  });
+  card.addEventListener('mouseleave', function() {
+    card.style.transform = '';
+  });
+});
+
+/* Magnetic project names */
+document.querySelectorAll('.project-name').forEach(function(el) {
+  el.addEventListener('mousemove', function(e) {
+    var r = el.getBoundingClientRect();
+    var x = (e.clientX - r.left - r.width / 2) * 0.03;
+    var y = (e.clientY - r.top - r.height / 2) * 0.03;
+    el.style.transform = 'translate(' + Math.max(-5, Math.min(5, x)) + 'px,' + Math.max(-5, Math.min(5, y)) + 'px)';
+  });
+  el.addEventListener('mouseleave', function() {
+    el.style.transform = 'translate(0,0)';
+  });
+});
+/* ========== INIT ========== */
+window.addEventListener('load', function() {
+  views.entry.classList.add('active');
+  initEmergenceCards();
+  setCursorMode('dot');
+});
+</script>
+</body>
+</html>
